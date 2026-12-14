@@ -130,6 +130,29 @@
   .tag.new { background: var(--ex); }
   .tag.again { background: var(--bad-soft); }
   .tag.review { background: var(--good-soft); }
+  /* diagrams */
+  .fig { margin: 4px 0 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 8px 8px; text-align: center; }
+  .fig svg { width: 100%; height: auto; max-width: 640px; display: block; margin: 0 auto; }
+  .fig figcaption { font-size: 13.5px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+  .dg text { fill: var(--text); font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .dg .sm { font-size: 11.5px; fill: var(--muted); }
+  .dg .b { font-weight: 700; }
+  .dg .ln { stroke: var(--text); fill: none; stroke-width: 1.6; }
+  .dg .lt { stroke: var(--muted); fill: none; stroke-width: 1; opacity: .8; }
+  .dg .dash { stroke-dasharray: 5 4; }
+  .dg .acc { stroke: var(--accent); fill: none; stroke-width: 2.4; }
+  .dg .accf { fill: var(--accent); }
+  .dg .accb { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+  .dg .box { fill: var(--card); stroke: var(--border); stroke-width: 1.5; }
+  .dg .soft { fill: var(--accent-soft); }
+  .dg .tf { fill: var(--text); }
+  .dg .red { stroke: #d1495b; fill: none; stroke-width: 2.4; } .dg .redf { fill: #d1495b; }
+  .dg .blu { stroke: #3d7cc9; fill: none; stroke-width: 2.4; } .dg .bluf { fill: #3d7cc9; }
+  .dg .gold { stroke: #d99a2b; fill: none; stroke-width: 2.4; } .dg .goldf { fill: #d99a2b; }
+  .dg .c1 { fill: #9ecae1; } .dg .c2 { fill: #4292c6; } .dg .c3 { fill: #08306b; }
+  .dg .darkbg { fill: #5b625d; } .dg .lightbg { fill: #f4f7f5; stroke: var(--border); }
+  .dg .shadow { fill: #000; opacity: .3; }
+  .dg .sw { stroke: var(--border); stroke-width: 1; }
   #searchToggle { display: none; }
   #learn.running > h2, #learn.running > .sub { display: none; }
   .tabs::-webkit-scrollbar { display: none; }
@@ -1555,6 +1578,400 @@ VISION           colour vision deficiency ≈ 8% of males; eyes 62–64 mm apart
 </section>
 </main>
 <script>
+// Diagrams injected at the top of matching note cards: "sectionId|summary prefix" → [svg body, viewBox, caption]
+(() => {
+const F = {};
+const T = (x, y, s, cls = '', anchor = 'middle') => `<text x="${x}" y="${y}" text-anchor="${anchor}" class="${cls}">${s}</text>`;
+
+// ===================== L1 =====================
+F['l1|The four characteristics'] = [`
+${T(310,22,'A mapness continuum: more traits = more map-like','b')}
+<line x1="40" y1="60" x2="580" y2="60" class="ln" marker-end="url(#arT)"/>
+${T(40,85,'less map-like','sm','start')}${T(580,85,'more map-like','sm','end')}
+<circle cx="120" cy="60" r="9" class="redf"/>${T(120,108,'Aerial photo')}${T(120,124,'1 trait (looks down only)','sm')}
+<circle cx="330" cy="60" r="9" class="goldf"/>${T(330,108,'Orthophotomap')}${T(330,124,'all 4 (symbols on a corrected photo)','sm')}
+<circle cx="520" cy="60" r="9" class="accf"/>${T(520,108,'Topographic map')}${T(520,124,'all 4, fully drawn','sm')}
+${[['👀 Looks down',75],['🔍 Scaled down',230],['🌍→📄 Projection',390],['✏️ Symbols',535]].map(([s,x])=>`<rect x="${x-68}" y="146" width="136" height="30" rx="7" class="box"/>${T(x,166,s)}`).join('')}
+`, '0 0 620 188', 'A map needs at least ONE of the four traits. The more it has, the more "map-like" it is.'];
+
+F['l1|Real, virtual'] = [`
+<rect x="30" y="30" width="150" height="100" rx="6" class="box"/><path d="M45 110 L80 60 L110 90 L140 50 L165 100" class="acc"/><circle cx="70" cy="55" r="5" class="redf"/>
+${T(105,155,'Real (cartographic)','b')}${T(105,172,'paper, screen display, globe,','sm')}${T(105,186,'tactile map: you can see/touch it','sm')}
+<rect x="235" y="30" width="150" height="95" rx="8" class="box"/><rect x="245" y="40" width="130" height="75" class="soft"/><path d="M255 100 L290 70 L320 90 L365 55" class="acc"/><rect x="295" y="125" width="30" height="10" class="box"/>
+${T(310,155,'Virtual','b')}${T(310,172,'temporary map on a monitor,','sm')}${T(310,186,'generated from a database','sm')}
+<path d="M468 135 C462 105 470 72 500 64 C530 56 556 72 558 98 C559 106 566 114 568 120 C570 124 562 125 560 126 L560 132 C560 138 552 140 546 139 L540 138 L540 135 Z" class="box"/>
+<ellipse cx="572" cy="40" rx="38" ry="24" class="box"/><circle cx="548" cy="74" r="4" class="box"/><circle cx="556" cy="64" r="6" class="box"/>
+<path d="M546 50 L560 34 L572 46 L590 30" class="acc"/><circle cx="560" cy="34" r="3" class="redf"/>
+${T(515,155,'Mental (cognitive)','b')}${T(515,172,'image of places in your mind,','sm')}${T(515,186,'built from experience','sm')}
+`, '0 0 620 196', 'Databases and raw images are NOT maps themselves; they are used to make maps.'];
+
+F['l1|Types of maps'] = [`
+${['Reference','Thematic','Chart'].map((n,i)=>{const x=20+i*205;return `<rect x="${x}" y="20" width="185" height="120" rx="6" class="box"/>${T(x+92,160,n,'b')}`}).join('')}
+<path d="M30 120 C70 100 90 60 195 45" class="blu"/><path d="M30 60 L195 115" class="ln"/><path d="M110 25 L110 135" class="ln"/>
+<circle cx="70" cy="80" r="5" class="tf"/><circle cx="150" cy="95" r="5" class="tf"/><circle cx="110" cy="50" r="5" class="tf"/>
+${T(112,178,'everything equally prominent','sm')}
+<path d="M230 120 L300 30 L395 60 L395 130 Z" class="lt"/><path d="M300 30 L320 90 L395 60 M320 90 L230 120 M320 90 L395 130" class="lt"/>
+<path d="M232 118 L300 32 L318 88 Z" class="redf" opacity=".85"/><path d="M322 92 L393 62 L393 128 Z" class="redf" opacity=".45"/><path d="M234 120 L318 92 L390 130 Z" class="redf" opacity=".2"/>
+${T(317,178,'one theme stands out','sm')}
+<rect x="431" y="21" width="183" height="118" class="soft"/><path d="M431 21 L520 21 L500 60 L431 75 Z" class="tf" opacity=".25"/>
+<path d="M460 120 L540 70 L600 40" class="red dash"/>${T(490,110,'12','sm')}${T(560,105,'18','sm')}${T(585,125,'25','sm')}
+${T(522,178,'routes, depths, hazards','sm')}
+`, '0 0 620 190', 'Reference = where things are · Thematic = one topic\'s pattern · Chart = navigation for ships and aircraft.'];
+
+F['l1|Map use'] = [`
+${[['1 What?','identify',90],['2 Where?','patterns',235],['3 Why there?','explain',385],['4 So what?','significance',535]].map(([a,b,x],i)=>`<rect x="${x-62}" y="${110-i*25}" width="124" height="${50+i*25}" rx="6" class="${i==3?'accb':'box'}"/>${T(x,130-i*25+0,a,'b')}${T(x,148-i*25,b,'sm')}`).join('')}
+${T(310,20,'Map ANALYSIS climbs four levels','b')}
+${T(80,190,'Map READING: what is shown and how (legend, scale, north)','sm','start')}
+${T(80,207,'Map INTERPRETATION: explaining why, using outside knowledge','sm','start')}
+`, '0 0 620 215', 'Map use = reading → analysis (4 levels) → interpretation.'];
+
+// ===================== L2 =====================
+F['l2|Earth as a sphere'] = [`
+${[230,286].map(x=>`<line x1="${x}" y1="0" x2="${x}" y2="${x==230?72:60}" class="gold" marker-end="url(#arG)"/>`).join('')}
+${T(360,20,'parallel sun rays','sm','start')}
+<circle cx="286" cy="170" r="110" class="box"/>
+<line x1="286" y1="170" x2="286" y2="40" class="lt dash"/><line x1="286" y1="170" x2="231" y2="36" class="lt dash"/>
+<circle cx="286" cy="60" r="5" class="accf"/>${T(298,64,'Syene: sun straight overhead','sm','start')}
+<circle cx="239" cy="73" r="5" class="redf"/>${T(228,80,'Alexandria: sun ~7° off vertical','sm','end')}
+<path d="M276 130 A40 40 0 0 0 286 130" class="red"/>${T(268,145,'7°','b','end')}
+${T(470,150,'7° ≈ 1/50 of a circle, so','sm','start')}${T(470,166,'circumference = 50 × 5,000','sm','start')}${T(470,182,'= 250,000 stadia','sm','start')}${T(470,198,'(≈ 40,000 km)','sm','start')}
+`, '0 0 620 285', 'Angle exaggerated for clarity. The same angle appears at Earth\'s centre, so the arc between the cities is 1/50 of the circle.'];
+
+F['l2|The graticule'] = [`
+<circle cx="150" cy="130" r="100" class="ln"/>
+${[-60,-30,30,60].map(d=>{const y=130-100*Math.sin(d*Math.PI/180),w=100*Math.cos(d*Math.PI/180);return `<line x1="${150-w}" y1="${y}" x2="${150+w}" y2="${y}" class="lt"/>`}).join('')}
+<line x1="50" y1="130" x2="250" y2="130" class="red"/>${T(255,134,'Equator 0°','sm','start')}
+${[70,40].map(r=>`<ellipse cx="150" cy="130" rx="${r}" ry="100" class="lt"/>`).join('')}
+<line x1="150" y1="30" x2="150" y2="230" class="blu"/>${T(150,22,'N pole','sm')}${T(150,248,'S pole','sm')}
+${T(150,265,'Prime meridian 0° (blue)','sm')}
+${T(330,48,'Parallels = latitude lines','b','start')}${T(330,64,'run east–west, never meet','sm','start')}${T(330,80,'0° to 90° N or S','sm','start')}
+${T(330,112,'Meridians = longitude lines','b','start')}${T(330,128,'run north–south, meet at the poles','sm','start')}${T(330,144,'0° to 180° E or W','sm','start')}
+<circle cx="440" cy="205" r="45" class="ln"/><line x1="395" y1="205" x2="485" y2="205" class="lt"/><line x1="440" y1="205" x2="472" y2="173" class="acc"/>
+<path d="M462 205 A22 22 0 0 0 456 189" class="red"/>${T(480,200,'φ','b','start')}${T(500,185,'latitude = angle','sm','start')}${T(500,200,'N/S of equator','sm','start')}
+`, '0 0 620 270', 'Graticule = the grid of parallels and meridians (Latin for "grill").'];
+
+F['l2|Properties of the graticule'] = [`
+${[100,310,520].map(x=>`<circle cx="${x}" cy="90" r="70" class="ln"/><ellipse cx="${x}" cy="90" rx="70" ry="14" class="lt"/>`).join('')}
+<ellipse cx="100" cy="90" rx="70" ry="30" transform="rotate(-25 100 90)" class="acc"/><circle cx="100" cy="90" r="3" class="tf"/>
+${T(100,185,'Great circle','b')}${T(100,201,'plane passes through the centre','sm')}${T(100,215,'SHORTEST route','sm')}
+<ellipse cx="310" cy="50" rx="53" ry="10" class="red"/><circle cx="310" cy="90" r="3" class="tf"/>
+${T(310,185,'Small circle','b')}${T(310,201,'plane misses the centre','sm')}${T(310,215,'all parallels except the equator','sm')}
+<path d="M470 140 C500 130 540 125 560 110 C580 95 575 75 555 65 C540 58 525 62 520 70 C516 77 522 82 528 80" class="gold"/>
+${T(520,185,'Loxodrome (rhumb line)','b')}${T(520,201,'constant compass bearing','sm')}${T(520,215,'spirals to the pole · NOT shortest','sm')}
+`, '0 0 620 225', 'Great circle = shortest. Rhumb line = constant bearing (straight on Mercator).'];
+
+F['l2|Length of a degree'] = [`
+${T(20,20,'Length of 1° of LONGITUDE (= 111 × cos latitude)','b','start')}
+${[[0,111.3],[15,107.6],[30,96.4],[45,78.8],[60,55.8],[75,28.9],[90,0]].map(([lat,km],i)=>{const y=40+i*26,w=km/111.3*400;return `${T(70,y+14,lat+'°','','end')}<rect x="80" y="${y}" width="${Math.max(w,1)}" height="18" rx="3" class="accf"/>${T(88+w,y+14,km+' km','sm','start')}`}).join('')}
+${T(20,232,'1° of LATITUDE stays ≈ 111 km everywhere (110.6–111.7 km)','sm','start')}
+`, '0 0 620 240', 'Meridians converge at the poles, so degrees of longitude shrink to 0 km there.'];
+
+F['l2|The geoid'] = [`
+<path d="M330 150 C380 140 420 128 470 125 C520 122 560 135 600 140 L600 215 L330 215 Z" class="soft"/>${T(560,205,'ocean','sm')}
+<path d="M20 185 Q310 155 600 185" class="acc"/>
+<path d="M20 165 C80 150 120 170 190 158 S280 140 330 150 S430 122 470 125 S560 135 600 140" class="blu"/>
+<path d="M20 168 L70 160 L110 130 L150 60 L195 120 L240 140 L290 132 L330 150" class="ln"/>${T(162,66,'land surface','sm','start')}
+<line x1="150" y1="64" x2="150" y2="158" class="red" marker-end="url(#arR)" marker-start="url(#arR)"/>${T(98,112,'map elevation','sm','end')}${T(98,126,'(geoid → land)','sm','end')}
+<line x1="470" y1="129" x2="470" y2="166" class="gold" marker-end="url(#arG)" marker-start="url(#arG)"/>${T(480,150,'geoid undulation','sm','start')}${T(480,164,'(geoid ↔ ellipsoid)','sm','start')}
+${T(30,20,'— Geoid (blue): ≈ mean sea level, wavy','sm','start')}${T(30,36,'— Ellipsoid (green): smooth math model','sm','start')}
+`, '0 0 620 220', 'GPS heights → ellipsoid. Map elevations and levelling → geoid. The gap between them = geoid undulation (−105 to +85 m).'];
+
+// ===================== L3 =====================
+F['l3|Cartographic abstraction'] = [`
+${[['Selection','what to show'],['Generalization','simplify shapes'],['Classification','group attributes'],['Symbolization','pick symbols']].map(([a,b],i)=>{const x=20+i*150;return `<rect x="${x}" y="18" width="130" height="50" rx="7" class="box"/>${T(x+65,40,(i+1)+'. '+a,'b')}${T(x+65,58,b,'sm')}${i<3?`<line x1="${x+132}" y1="43" x2="${x+148}" y2="43" class="ln" marker-end="url(#arT)"/>`:''}`}).join('')}
+<path d="M30 150 l8 -12 l6 9 l7 -15 l5 11 l9 -8 l4 14 l8 -6 l6 10 l7 -18 l6 12 l8 -4 l5 9 l9 -14 l6 8 l7 -9 l6 13 l8 -7 l5 6 l9 -10 l6 12" class="blu"/>
+${T(130,185,'detailed coastline (large scale)','sm')}
+<line x1="270" y1="145" x2="330" y2="145" class="ln" marker-end="url(#arT)"/>${T(300,135,'generalize','sm')}
+<path d="M360 150 L410 140 L460 148 L520 136 L580 146" class="blu"/>${T(470,185,'simplified line (small scale)','sm')}
+`, '0 0 620 195', 'Smaller scale → more generalization. Avoid the 4 Cs: congestion, coalescence, conflict, complication.'];
+
+F['l3|Three ways to express scale'] = [`
+${T(20,30,'1. Representative fraction:','b','start')}${T(240,30,'1 : 100,000','','start')}${T(340,30,'(same units: 1 cm = 100,000 cm)','sm','start')}
+${T(20,62,'2. Word scale:','b','start')}${T(240,62,'"1 cm represents 1 km"','','start')}
+${T(20,94,'3. Scale bar:','b','start')}
+<rect x="120" y="112" width="20" height="10" class="tf"/><rect x="140" y="112" width="20" height="10" class="box"/><rect x="160" y="112" width="20" height="10" class="tf"/><rect x="180" y="112" width="20" height="10" class="box"/>
+${[0,1,2,3].map(i=>`<rect x="${200+i*80}" y="112" width="80" height="10" class="${i%2?'box':'tf'}"/>`).join('')}
+${T(120,142,'1','sm')}${T(200,142,'0','b')}${T(280,142,'1','sm')}${T(360,142,'2','sm')}${T(440,142,'3','sm')}${T(520,142,'4 km','sm')}
+<path d="M120 152 L198 152" class="red"/>${T(159,168,'extension (fractions)','sm')}
+${T(330,190,'A scale bar stays correct when the map is enlarged or shrunk; an RF does not.','sm')}
+`, '0 0 620 200', 'Read a scale bar from 0. The part left of 0 is finely divided for fractions of a unit.'];
+
+F['l3|Large-scale vs small-scale'] = [`
+<line x1="40" y1="30" x2="580" y2="30" class="ln" marker-end="url(#arT)"/><line x1="580" y1="30" x2="40" y2="30" class="ln" marker-end="url(#arT)"/>
+${[['1:10,000',60],['1:50,000',200],['1:250,000',360],['1:1,000,000',540]].map(([s,x])=>T(x,20,s,'sm')).join('')}
+${T(60,50,'LARGE scale','b')}${T(540,50,'SMALL scale','b')}
+<rect x="40" y="65" width="200" height="120" rx="5" class="box"/>
+<path d="M40 110 L240 110 M40 150 L240 150 M100 65 L100 185 M170 65 L170 185" class="ln"/>
+${[[55,75],[115,75],[185,75],[55,120],[120,122],[185,120],[55,160],[115,160],[190,160]].map(([x,y])=>`<rect x="${x}" y="${y}" width="28" height="22" class="soft"/>`).join('')}
+${T(140,205,'small area · lots of detail','sm')}
+<rect x="380" y="65" width="200" height="120" rx="5" class="box"/>
+<path d="M390 170 C430 140 470 150 520 100 S560 80 575 70" class="ln"/><path d="M380 120 C420 110 500 140 580 130" class="blu"/>
+${[[420,150],[480,120],[530,95],[560,150],[410,95]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" class="tf"/>`).join('')}
+${T(480,205,'large area · little detail','sm')}
+`, '0 0 620 215', 'Large scale = large fraction = small denominator. 1:10,000 is larger scale than 1:1,000,000.'];
+
+// ===================== L4 =====================
+F['l4|The four geometric distortion'] = [`
+<rect x="30" y="20" width="250" height="170" rx="5" class="box"/><rect x="340" y="20" width="250" height="170" rx="5" class="box"/>
+${[[85,160,10],[155,160,10],[225,160,10],[85,110,15],[155,110,15],[225,110,15],[85,55,24],[155,55,24],[225,55,24]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" class="acc"/>`).join('')}
+${[[395,160,12,12],[465,160,12,12],[535,160,12,12],[395,110,17,8.5],[465,110,17,8.5],[535,110,17,8.5],[395,55,28,5.1],[465,55,28,5.1],[535,55,28,5.1]].map(([x,y,a,b])=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" class="red"/>`).join('')}
+${T(155,212,'Conformal (e.g. Mercator)','b')}${T(155,228,'circles stay circles = shapes kept,','sm')}${T(155,242,'but SIZES grow toward the poles','sm')}
+${T(465,212,'Equal area (e.g. Gall-Peters)','b')}${T(465,228,'every ellipse has the same area,','sm')}${T(465,242,'but SHAPES get squashed','sm')}
+`, '0 0 620 250', 'Tissot\'s indicatrix: circles drawn on the globe show how a projection distorts. No projection is both conformal and equal area.'];
+
+F['l4|Projection families'] = [`
+${[105,310,515].map(x=>`<circle cx="${x}" cy="95" r="50" class="ln"/><ellipse cx="${x}" cy="95" rx="50" ry="10" class="lt"/>`).join('')}
+<line x1="40" y1="45" x2="170" y2="45" class="acc" style="stroke-width:3"/>
+<path d="M310 10 L250 85 L370 85 Z" class="acc" opacity=".9"/>
+<rect x="460" y="40" width="110" height="110" class="acc"/>
+${T(105,170,'AZIMUTHAL (plane)','b')}${T(310,170,'CONIC (cone)','b')}${T(515,170,'CYLINDRICAL','b')}
+${[20,35,50].map(r=>`<circle cx="105" cy="225" r="${r}" class="lt"/>`).join('')}${[0,45,90,135].map(a=>`<line x1="${105-50*Math.cos(a*Math.PI/180)}" y1="${225-50*Math.sin(a*Math.PI/180)}" x2="${105+50*Math.cos(a*Math.PI/180)}" y2="${225+50*Math.sin(a*Math.PI/180)}" class="lt"/>`).join('')}
+${[40,60,80].map(r=>`<path d="M${310-r*0.7} ${185+r*0.7} A${r} ${r} 0 0 1 ${310+r*0.7} ${185+r*0.7}" class="lt"/>`).join('')}${[-35,-12,12,35].map(a=>`<line x1="310" y1="185" x2="${310+90*Math.sin(a*Math.PI/180)}" y2="${185+90*Math.cos(a*Math.PI/180)}" class="lt"/>`).join('')}
+${[0,1,2,3].map(i=>`<line x1="455" y1="${195+i*20}" x2="575" y2="${195+i*20}" class="lt"/><line x1="${455+i*40}" y1="195" x2="${455+i*40}" y2="255" class="lt"/>`).join('')}<line x1="575" y1="195" x2="575" y2="255" class="lt"/>
+${T(105,295,'radial meridians, circle parallels','sm')}${T(105,310,'→ poles, compact areas','sm')}
+${T(310,295,'radial meridians, arc parallels','sm')}${T(310,310,'→ mid-latitudes (Canada)','sm')}
+${T(515,295,'rectangular grid','sm')}${T(515,310,'→ world, tropics','sm')}
+`, '0 0 620 318', 'The developable surface (plane, cone, cylinder) touches the globe. Distortion grows away from where it touches.'];
+
+F['l4|Projection parameters'] = [`
+<circle cx="110" cy="100" r="60" class="ln"/><rect x="50" y="30" width="120" height="140" class="acc" opacity=".9"/><line x1="50" y1="100" x2="170" y2="100" class="red"/>
+${T(110,190,'Tangent','b')}${T(110,206,'touches along 1 line (SF = 1)','sm')}
+<circle cx="300" cy="100" r="60" class="ln"/><rect x="255" y="30" width="90" height="140" class="acc" opacity=".9"/><line x1="255" y1="62" x2="345" y2="62" class="red"/><line x1="255" y1="138" x2="345" y2="138" class="red"/>
+${T(300,190,'Secant','b')}${T(300,206,'cuts along 2 lines · evener distortion','sm')}
+${[['Normal',422,0],['Transverse',497,90],['Oblique',567,45]].map(([n,x,a])=>`<circle cx="${x}" cy="100" r="22" class="ln"/><line x1="${x}" y1="70" x2="${x}" y2="130" class="lt dash"/><rect x="${x-24}" y="68" width="48" height="64" class="acc" transform="rotate(${a} ${x} 100)"/>${T(x,170,n,'sm')}`).join('')}
+${T(505,22,'Aspect (surface vs Earth\'s axis)','b')}${T(505,192,'pole · equator · anywhere else','sm')}
+`, '0 0 620 215', 'Transverse aspect = the projection pole sits on the Equator (as in UTM).'];
+
+{ // azimuthal perspective projections
+  const panel = (x0, kind) => {
+    const r = 55, cy = 110, py = 55; let s = `<circle cx="${x0}" cy="${cy}" r="${r}" class="ln"/><line x1="${x0-95}" y1="${py}" x2="${x0+95}" y2="${py}" class="acc" style="stroke-width:3"/>`;
+    const angs = kind === 'g' ? [25, 50] : [25, 50, 75];
+    angs.forEach(a => [1, -1].forEach(sg => {
+      const t = a * Math.PI / 180, px = x0 + sg * r * Math.sin(t), pyy = cy - r * Math.cos(t);
+      let lx, ly, X;
+      if (kind === 'g') { lx = x0; ly = cy; X = x0 + sg * r * Math.tan(t); }
+      else if (kind === 's') { lx = x0; ly = cy + r; X = x0 + sg * 2 * r * Math.tan(t / 2); }
+      else { lx = px; ly = 200; X = px; }
+      s += `<line x1="${lx}" y1="${ly}" x2="${X}" y2="${py}" class="gold" style="stroke-width:1.3"/><circle cx="${px}" cy="${pyy}" r="3" class="tf"/><circle cx="${X}" cy="${py}" r="4" class="redf"/>`;
+    }));
+    if (kind === 'g') s += `<circle cx="${x0}" cy="${cy}" r="6" class="goldf"/>`;
+    if (kind === 's') s += `<circle cx="${x0}" cy="${cy + r}" r="6" class="goldf"/>`;
+    if (kind === 'o') s += `${T(x0, 215, '↑ parallel rays from infinity', 'sm')}`;
+    return s;
+  };
+  F['l4|Azimuthal projections'] = [`
+${panel(105,'g')}${panel(310,'s')}${panel(515,'o')}
+${T(105,30,'GNOMONIC','b')}${T(310,30,'STEREOGRAPHIC','b')}${T(515,30,'ORTHOGRAPHIC','b')}
+${T(105,245,'light at CENTRE','sm')}${T(105,260,'great circles → straight lines','sm')}${T(105,275,'&lt; a hemisphere · navigation','sm')}
+${T(310,245,'light at ANTIPODE (opposite point)','sm')}${T(310,260,'conformal · circles stay circles','sm')}${T(310,275,'&gt; a hemisphere · radiating events','sm')}
+${T(515,245,'light at INFINITY','sm')}${T(515,260,'exactly one hemisphere','sm')}${T(515,275,'looks like a view from space','sm')}
+`, '0 0 620 285', 'Gold = light rays, black dots = points on the globe, red dots = where they land on the tangent plane (green line). Draw this for the L11 long answer!'];
+}
+
+// ===================== L5 =====================
+F['l5|Eastings, northings'] = [`
+<path d="M200 20 L240 20 L250 150 L240 280 L200 280 L190 150 Z" class="soft"/><path d="M380 20 L340 20 L330 150 L340 280 L380 280 L390 150 Z" class="soft"/>
+<path d="M200 20 L380 20 L390 150 L380 280 L200 280 L190 150 Z" class="ln"/>
+<line x1="290" y1="15" x2="290" y2="285" class="blu dash"/>${T(290,12,'central meridian = 500,000 mE','sm')}
+<line x1="185" y1="150" x2="395" y2="150" class="red"/>${T(400,146,'Equator','sm','start')}
+${T(405,170,'N hemisphere: equator = 0 mN','sm','start')}${T(405,186,'S hemisphere: equator = 10,000,000 mN','sm','start')}
+<circle cx="190" cy="150" r="5" class="goldf"/>${T(180,135,'false origin','sm','end')}${T(180,150,'500 km west of CM','sm','end')}
+<circle cx="340" cy="90" r="5" class="redf"/><line x1="190" y1="90" x2="335" y2="90" class="gold dash" marker-end="url(#arG)"/><line x1="340" y1="150" x2="340" y2="95" class="gold dash" marker-end="url(#arG)"/>
+${T(265,82,'easting →','sm')}${T(348,125,'northing ↑','sm','start')}
+${T(30,230,'6° wide zone','b','start')}${T(30,246,'secant transverse','sm','start')}${T(30,260,'Mercator · SF 0.9996','sm','start')}${T(30,274,'at the CM','sm','start')}
+`, '0 0 620 290', 'False easting and false northing keep every UTM coordinate positive.'];
+
+F['l5|Three norths'] = [`
+<line x1="150" y1="200" x2="150" y2="40" class="ln" marker-end="url(#arT)"/>${T(150,30,'★ True N','b')}
+<line x1="150" y1="200" x2="${150+160*Math.sin(10*Math.PI/180)}" y2="${200-160*Math.cos(10*Math.PI/180)}" class="blu" marker-end="url(#arB)"/>${T(190,50,'GN','b','start')}
+<line x1="150" y1="200" x2="${150-160*Math.sin(14*Math.PI/180)}" y2="${200-160*Math.cos(14*Math.PI/180)}" class="red" marker-end="url(#arR)"/>${T(100,50,'MN','b','end')}
+<line x1="150" y1="200" x2="${150+150*Math.sin(35*Math.PI/180)}" y2="${200-150*Math.cos(35*Math.PI/180)}" class="gold" marker-end="url(#arG)"/>${T(240,85,'target 35°','sm','start')}
+${T(30,235,'convergence = 10° (TN→GN)','sm','start')}${T(30,250,'declination = 14° (TN→MN)','sm','start')}
+${T(30,268,'grid azimuth = 35 − 10 = 25°','sm','start')}${T(30,283,'magnetic azimuth = 35 + 14 = 49°','sm','start')}
+<circle cx="470" cy="150" r="90" class="ln"/>${T(470,52,'N 0°','b')}${T(568,155,'E 90°','b','start')}${T(470,258,'S 180°','b')}${T(372,155,'W 270°','b','end')}
+<path d="M470 80 A70 70 0 1 1 ${470-70*Math.sin(35*Math.PI/180)} ${150+70*Math.cos(35*Math.PI/180)}" class="acc" marker-end="url(#arA)"/>
+<line x1="470" y1="150" x2="${470-90*Math.sin(35*Math.PI/180)}" y2="${150+90*Math.cos(35*Math.PI/180)}" class="red"/>
+${T(470,160,'azimuth 215°','b')}${T(470,176,'(clockwise from N)','sm')}${T(400,232,'quadrant bearing','sm','end')}${T(400,246,'S 35° W (from S)','sm','end')}
+`, '0 0 620 290', 'Left: declination diagram. Right: azimuth (clockwise from N) vs quadrant bearing (from N or S).'];
+
+F['l5|Angles, trig'] = [`
+<line x1="120" y1="60" x2="420" y2="60" class="lt dash"/><line x1="420" y1="60" x2="420" y2="210" class="lt dash"/>
+<line x1="120" y1="60" x2="420" y2="210" class="acc"/>
+<circle cx="120" cy="60" r="6" class="tf"/>${T(110,50,'A (E 480, N 963)','sm','end')}
+<circle cx="420" cy="210" r="6" class="redf"/>${T(430,225,'B (E 520, N 933)','sm','start')}
+${T(270,50,'ΔE = 40 m','b')}${T(430,140,'ΔN = 30 m','b','start')}${T(250,160,'distance = √(40² + 30²) = 50 m','b','end')}
+<path d="M170 60 A50 50 0 0 1 165 82" class="red"/>${T(180,80,'37°','sm','start')}
+${T(20,250,'tan a = ΔN ÷ ΔE = 30/40 → a ≈ 37° below east, so azimuth = 90° + 37° = 127° (heading SE)','sm','start')}
+`, '0 0 620 260', 'UTM is a flat grid, so plain Pythagoras gives distance.'];
+
+// ===================== L6 =====================
+F['l6|How readers look'] = [`
+<rect x="160" y="15" width="300" height="220" rx="4" class="box"/>
+<line x1="160" y1="125" x2="460" y2="125" class="lt dash"/><line x1="310" y1="15" x2="310" y2="235" class="lt dash"/>
+<rect x="200" y="45" width="220" height="110" rx="4" class="soft"/>${T(310,80,'MAP BODY','b')}
+${T(470,129,'geometric centre','sm','start')}<circle cx="310" cy="125" r="5" class="tf"/><circle cx="310" cy="105" r="8" class="redf"/>${T(470,108,'visual centre (slightly above)','sm','start')}<line x1="318" y1="105" x2="465" y2="105" class="red dash"/>
+<rect x="200" y="22" width="220" height="16" class="tf" opacity=".7"/>${T(140,34,'title','sm','end')}
+<rect x="200" y="168" width="90" height="50" class="box"/>${T(245,197,'legend','sm')}<rect x="330" y="200" width="90" height="10" class="tf"/>${T(375,228,'scale','sm')}
+${T(20,60,'Teeter-totter:','b','start')}${T(20,78,'more weight =','sm','start')}${T(20,94,'large · far from','sm','start')}${T(20,110,'centre · intense','sm','start')}${T(20,126,'colour','sm','start')}
+`, '0 0 620 245', 'Balance the layout around the visual centre, just above the geometric centre.'];
+
+F['l6|Cartographic abstraction &amp; classification'] = null; // set below (key uses &)
+F['l6|Cartographic abstraction & classification'] = [`
+${(() => {
+  const v = [2,3,4,5,6,14,15,16,30,31,33,48], X = n => 60 + (n - 2) / 46 * 500;
+  const cls = { e: n => n < 17.3 ? 0 : n < 32.7 ? 1 : 2, q: n => n <= 5 ? 0 : n <= 16 ? 1 : 2, j: n => n <= 6 ? 0 : n <= 16 ? 1 : 2 };
+  const br = { e: [17.3, 32.7], q: [5.5, 23], j: [10, 23] };
+  const fill = ['c1', 'c2', 'c3'];
+  return [['e', 'Equal interval', 'same RANGE each (≈15 wide)'], ['q', 'Quantile', 'same COUNT each (4, 4, 4)'], ['j', 'Natural breaks', 'breaks at GAPS in the data']].map(([k, n, d], i) => {
+    const y = 40 + i * 62;
+    return `${T(20, y - 8, n, 'b', 'start')}${T(200, y - 8, d, 'sm', 'start')}<line x1="50" y1="${y + 14}" x2="570" y2="${y + 14}" class="lt"/>` +
+      v.map(n => `<circle cx="${X(n)}" cy="${y + 14}" r="7" class="${fill[cls[k](n)]}"/>`).join('') +
+      br[k].map(b => `<line x1="${X(b)}" y1="${y - 2}" x2="${X(b)}" y2="${y + 30}" class="red"/>`).join('');
+  }).join('');
+})()}
+${T(310,222,'Same 12 values, three classing methods → three different-looking maps','sm')}
+`, '0 0 620 230', 'Red lines = class breaks. The method you choose changes the map\'s message.'];
+delete F['l6|Cartographic abstraction &amp; classification'];
+
+F['l6|Graphic marks'] = [`
+${T(20,22,'QUALITATIVE (difference in kind)','b','start')}${T(330,22,'QUANTITATIVE (difference in amount)','b','start')}
+${T(70,50,'Shape','sm')}<circle cx="45" cy="75" r="9" class="tf"/><rect x="62" y="66" width="18" height="18" class="tf"/><path d="M95 84 L105 66 L115 84 Z" class="tf"/>
+${T(200,50,'Hue','sm')}<circle cx="170" cy="75" r="10" class="redf"/><circle cx="200" cy="75" r="10" class="bluf"/><circle cx="230" cy="75" r="10" class="goldf"/>
+${T(70,115,'Orientation','sm')}${[0,45,90].map((a,i)=>`<line x1="${45+i*28}" y1="130" x2="${45+i*28}" y2="152" class="ln" style="stroke-width:4" transform="rotate(${a} ${45+i*28} 141)"/>`).join('')}
+${T(200,115,'Arrangement','sm')}${[[160,130],[172,145],[160,150]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" class="tf"/>`).join('')}${[[200,130],[210,140],[220,150]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" class="tf"/>`).join('')}${[[240,130],[255,130],[247,150]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" class="tf"/>`).join('')}
+${T(380,50,'Size','sm')}<circle cx="350" cy="75" r="5" class="accf"/><circle cx="375" cy="75" r="9" class="accf"/><circle cx="408" cy="75" r="14" class="accf"/>
+${T(520,50,'Value','sm')}${[.2,.45,.7,1].map((o,i)=>`<rect x="${475+i*24}" y="64" width="20" height="22" class="tf" opacity="${o}"/>`).join('')}
+${T(380,115,'Saturation','sm')}${['#9a9290','#b97a6f','#cf5a47','#e8331b'].map((c,i)=>`<rect x="${335+i*24}" y="130" width="20" height="22" fill="${c}"/>`).join('')}
+${T(520,115,'Texture','sm')}${[6,4,2.5].map((g,i)=>`<rect x="${480+i*32}" y="130" width="26" height="22" class="box"/>${Array.from({length:Math.floor(26/g)},(_,k)=>`<line x1="${482+i*32+k*g}" y1="131" x2="${482+i*32+k*g}" y2="151" class="lt"/>`).join('')}`).join('')}
+`, '0 0 620 165', 'Size is never used for areas, because an area\'s size is already set by geography.'];
+
+F['l6|Colour'] = [`
+${[['Qualitative','nominal categories',['#d1495b','#3d7cc9','#d99a2b','#4f9d69','#8e6bb3']],['Sequential','low → high',['#e3eef9','#b3d0ee','#7aaee0','#3d7cc9','#1d4f8f']],['Diverging','critical midpoint',['#b2182b','#ef8a62','#f7f7f7','#67a9cf','#2166ac']]].map(([n,d,cs],i)=>{const y=20+i*55;return `${T(20,y+20,n,'b','start')}${T(20,y+36,d,'sm','start')}${cs.map((c,k)=>`<rect x="${200+k*70}" y="${y}" width="66" height="38" rx="4" fill="${c}" class="sw"/>`).join('')}`}).join('')}
+`, '0 0 620 185', 'Warm colours advance (figure); cool colours recede (ground). About 8% of males have a colour vision deficiency.'];
+
+// ===================== L7 =====================
+F['l7|Figure-ground organization'] = [`
+${[['Drop shadow',85],['Screening',235],['Illumination',385],['Vignette',535]].map(([n,x],i)=>`<rect x="${x-70}" y="15" width="140" height="110" rx="5" class="${i==1?'darkbg':i==2?'lightbg':'box'}"/>${i==3?`<rect x="${x-70}" y="15" width="140" height="110" rx="5" fill="url(#vig)"/>`:''}${i==0?`<path d="M${x-30} 50 L${x+25} 40 L${x+40} 85 L${x-20} 100 Z" class="shadow" transform="translate(6 6)"/>`:''}<path d="M${x-30} 50 L${x+25} 40 L${x+40} 85 L${x-20} 100 Z" class="accf"/>${T(x,145,n,'b')}`).join('')}
+${T(85,162,'depth illusion','sm')}${T(235,162,'darken background','sm')}${T(385,162,'lighten background','sm')}${T(535,162,'fade edge into ground','sm')}
+`, '0 0 620 172', 'Figure-ground: separate the area of focus (figure) from the background (ground).'];
+
+F['l7|Map elements'] = [`
+<rect x="120" y="10" width="380" height="270" class="ln"/>${T(510,22,'neat line','sm','start')}
+<rect x="135" y="20" width="350" height="22" class="soft"/>${T(310,36,'TITLE','b')}
+<path d="M150 70 C200 55 260 80 300 60 S380 70 400 95 L390 200 C340 215 260 190 210 210 S150 180 150 140 Z" class="accf" opacity=".85"/>${T(275,140,'MAP BODY','b')}
+<rect x="415" y="55" width="70" height="55" class="box"/><path d="M425 95 C440 70 460 80 475 65" class="acc"/><rect x="438" y="72" width="14" height="10" class="red"/>${T(450,125,'inset/locator','sm')}
+<rect x="140" y="225" width="110" height="45" class="box"/>${T(195,240,'LEGEND','sm')}<rect x="148" y="248" width="14" height="8" class="accf"/><rect x="148" y="259" width="14" height="8" class="soft"/>
+<rect x="300" y="250" width="80" height="8" class="tf"/>${T(340,272,'scale bar','sm')}
+<path d="M455 255 L465 230 L475 255 L465 249 Z" class="tf"/>${T(465,272,'north','sm')}
+${T(112,250,'metadata:','sm','end')}${T(112,264,'source, date,','sm','end')}${T(112,278,'projection','sm','end')}
+`, '0 0 620 290', 'Map surrounds (marginalia) support the map: neat line, title, legend, scale, north arrow, insets, metadata.'];
+
+// ===================== L8 =====================
+F['l8|Mapping change'] = [`
+<rect x="20" y="20" width="180" height="130" rx="5" class="box"/>
+<circle cx="50" cy="120" r="6" class="c1"/><circle cx="100" cy="90" r="6" class="c2"/><circle cx="160" cy="50" r="6" class="c3"/>
+<line x1="56" y1="116" x2="94" y2="94" class="ln" marker-end="url(#arT)"/><line x1="106" y1="86" x2="154" y2="54" class="ln" marker-end="url(#arT)"/>
+${T(50,140,'2000','sm')}${T(100,110,'2010','sm')}${T(160,72,'2020','sm')}
+${T(110,172,'Superimposed','b')}${T(110,188,'all times on one map','sm')}
+${[0,1,2].map(i=>`<rect x="${225+i*62}" y="35" width="56" height="95" rx="4" class="box"/>${T(253+i*62,148,['2000','2010','2020'][i],'sm')}<path d="M${232+i*62} 120 L${245+i*62} ${100-i*25} L${270+i*62} ${95-i*15} L${275+i*62} 120 Z" class="accf" opacity=".8"/>`).join('')}
+${T(316,172,'Small multiples','b')}${T(316,188,'same base & scale, one per time','sm')}
+<rect x="430" y="20" width="180" height="130" rx="5" class="box"/>
+${[0,1,2,3].map(r=>[0,1,2,3,4].map(c=>`<rect x="${440+c*33}" y="${30+r*28}" width="30" height="25" class="${(r==1&&c==3)||(r==2&&c==1)||(r==3&&c==4)?'redf':'soft'}"/>`).join('')).join('')}
+${T(520,172,'Change map','b')}${T(520,188,'ONLY what changed (red)','sm')}
+`, '0 0 620 195', 'Animated (dynamic) maps play the time steps in sequence instead.'];
+
+// ===================== L9 =====================
+F['l9|Point symbol maps'] = [`
+${T(20,22,'Correct: AREA matches value','b','start')}${T(20,38,'(radius = √value)','sm','start')}
+${[[1,10,70],[4,20,150],[9,30,260]].map(([v,r,x])=>`<circle cx="${x}" cy="80" r="${r}" class="accf"/>${T(x,130,'value '+v,'sm')}${T(x,145,'radius '+r/10,'sm')}`).join('')}
+${T(370,22,'Wrong: RADIUS matches value','b','start')}
+<circle cx="390" cy="80" r="6" class="redf"/><circle cx="430" cy="80" r="24" class="redf" opacity=".85"/><circle cx="530" cy="80" r="54" class="redf" opacity=".6"/>
+${T(390,148,'1','sm')}${T(430,148,'4','sm')}${T(530,148,'9 → looks 81× bigger!','sm')}
+${T(310,172,'Readers still UNDERESTIMATE big circles, so Flannery (apparent-magnitude) scaling enlarges them slightly.','sm')}
+`, '0 0 620 182', '3D symbols (spheres, cubes) use the cube root of the value.'];
+
+F['l9|Choropleth maps'] = [`
+${(() => {
+  const P = ['M0 0 L90 0 L90 60 L0 70 Z', 'M90 0 L180 0 L180 50 L90 60 Z', 'M0 70 L90 60 L100 130 L0 130 Z', 'M90 60 L180 50 L180 130 L100 130 Z'];
+  const val = [0.15, 0.4, 0.65, 0.95], cen = [[42, 32], [135, 28], [48, 100], [140, 95]];
+  const map = (x, inner) => `<g transform="translate(${x} 20)">${P.map(d => `<path d="${d}" class="box"/>`).join('')}${inner}</g>`;
+  const seq = ['#deebf7', '#9ecae1', '#4292c6', '#08306b'];
+  const cho = map(20, P.map((d, i) => `<path d="${d}" fill="${seq[i]}" class="sw"/>`).join(''));
+  const pro = map(220, cen.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${6 + val[i] * 18}" class="accf" opacity=".85"/>`).join(''));
+  let dots = ''; let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  P.forEach((d, i) => { const [cx, cy] = cen[i]; for (let k = 0; k < Math.round(val[i] * 30); k++) dots += `<circle cx="${cx + (rnd() - .5) * 70}" cy="${cy + (rnd() - .5) * 45}" r="2.4" class="tf"/>`; });
+  const dot = map(420, dots);
+  return cho + pro + dot;
+})()}
+${T(110,175,'Choropleth','b')}${T(110,191,'shade = RATE (normalized)','sm')}
+${T(310,175,'Proportional symbols','b')}${T(310,191,'size = amount at a place','sm')}
+${T(510,175,'Dot density','b')}${T(510,191,'1 dot = fixed amount','sm')}
+`, '0 0 620 200', 'Same data, three ways. Choropleths assume each unit is uniform inside.'];
+
+F['l9|Continuous surfaces'] = [`
+${[[60,60,22],[200,40,30],[340,70,28],[120,150,26],[270,160,31],[400,150,29]].map(([x,y,v])=>`<circle cx="${x}" cy="${y}" r="4" class="tf"/>${T(x+8,y-6,v,'sm','start')}`).join('')}
+<line x1="60" y1="60" x2="200" y2="40" class="lt dash"/><circle cx="130" cy="50" r="6" class="redf"/>${T(150,70,'26 lies halfway between 22 and 30','sm','start')}
+<path d="M130 50 C120 90 115 125 120 150 C125 172 150 185 170 192" class="red"/>${T(178,192,'the 26 isoline','sm','start')}
+${T(460,40,'Isoline rules','b','start')}${T(460,60,'• closed loops','sm','start')}${T(460,76,'• never cross*','sm','start')}${T(460,92,'• close = steep','sm','start')}${T(460,108,'• wide = gentle','sm','start')}${T(460,124,'• constant interval','sm','start')}${T(460,148,'*except saddles','sm','start')}${T(460,162,'or overhangs','sm','start')}
+`, '0 0 620 200', 'Interpolation: assume an even gradient between control points, then mark where each isoline value falls.'];
+
+// ===================== L10 =====================
+F['l10|Terrain relief'] = [`
+<path d="M20 170 L120 150 L200 120 L300 140 L400 110 L520 150 L600 145" class="ln"/>
+<path d="M110 152 l0 -28 M100 130 l10 -20 l10 20 Z M180 126 l0 -30 M168 104 l12 -24 l12 24 Z" class="acc"/>
+<rect x="330" y="88" width="40" height="46" class="box"/><rect x="430" y="98" width="35" height="22" class="box"/>
+<path d="M20 165 L100 140 L110 108 L122 140 L170 120 L180 78 L194 120 L300 138 L330 132 L330 86 L370 86 L370 128 L400 108 L430 116 L430 96 L465 96 L465 125 L520 145 L600 140" class="red dash"/>
+<path d="M20 172 L120 152 L200 122 L300 142 L400 112 L520 152 L600 147" class="blu"/>
+${T(600,28,'DSM (red, dashed): surface + trees + buildings','sm','end')}${T(600,44,'DTM (blue): bare earth','sm','end')}${T(20,195,'DEM = umbrella term for any gridded elevation data','sm','start')}
+<rect x="230" y="18" width="40" height="12" rx="3" class="tf"/>${T(280,28,'LiDAR','sm','start')}
+<line x1="250" y1="30" x2="180" y2="80" class="gold" marker-end="url(#arG)"/><line x1="250" y1="30" x2="300" y2="138" class="gold" marker-end="url(#arG)"/>${T(175,70,'1st return','sm','end')}${T(305,150,'last return (ground)','sm','start')}
+`, '0 0 620 200', 'LiDAR first returns hit treetops and roofs; last returns reach the ground.'];
+
+F['l10|Absolute-relief maps'] = [`
+${T(20,20,'Side view: slice the hill with equally spaced planes','b','start')}
+<path d="M30 150 C90 148 120 60 170 45 C200 40 230 90 280 148" class="ln"/>
+${[[130,'100 m'],[100,'200 m'],[70,'300 m']].map(([y,l])=>`<line x1="25" y1="${y}" x2="290" y2="${y}" class="lt dash"/>${T(296,y+4,l,'sm','start')}`).join('')}
+${T(70,170,'gentle side','sm')}${T(250,170,'steep side','sm')}
+${T(490,20,'Plan view (contours)','b')}
+<ellipse cx="490" cy="105" rx="100" ry="60" class="ln" style="stroke-width:2.6"/><ellipse cx="515" cy="101" rx="66" ry="40" class="ln"/><ellipse cx="533" cy="97" rx="30" ry="19" class="ln"/>
+${T(412,109,'100','sm')}${T(470,104,'200','sm')}${T(533,101,'300','sm')}
+${T(490,185,'lines close together on the steep side','sm')}
+`, '0 0 620 195', 'Contour interval = vertical gap between slices (100 m here). Bold index contours usually mark every 5th line.'];
+
+F['l10|Relative-relief maps'] = [`
+<circle cx="130" cy="100" r="70" fill="url(#hill)"/>${T(130,190,'Hill shading','b')}
+<line x1="40" y1="20" x2="80" y2="55" class="gold" marker-end="url(#arG)"/>${T(40,16,'light from NW','sm','start')}
+<circle cx="330" cy="100" r="70" fill="url(#hillrev)"/>${T(330,190,'Relief reversal','b')}${T(330,206,'light from SE: hill looks like a pit','sm')}
+<g transform="translate(530 100)">${Array.from({length:24},(_,k)=>{const a=k/24*2*Math.PI,steep=Math.cos(a-Math.PI*0.25)>0;const r1=30,r2=steep?52:66;return `<line x1="${r1*Math.cos(a)}" y1="${r1*Math.sin(a)}" x2="${r2*Math.cos(a)}" y2="${r2*Math.sin(a)}" class="ln" style="stroke-width:${steep?3.4:1}"/>`}).join('')}</g>
+${T(530,190,'Hachures','b')}${T(530,206,'thick, short = steep slope','sm')}
+`, '0 0 620 215', 'Relative-relief methods show the shape of the land without exact heights.'];
+
+// ===================== L11 =====================
+F['l11|Accuracy, precision'] = [`
+${[['Accurate + precise',[[0,0],[4,-3],[-3,4],[3,3],[-4,-2]]],['Precise, NOT accurate',[[30,-28],[34,-31],[27,-24],[33,-25],[29,-32]]],['Accurate, NOT precise',[[-30,10],[25,-20],[10,32],[-20,-28],[30,18]]],['Neither',[[35,25],[-10,40],[40,-5],[18,38],[44,15]]]].map(([n,pts],i)=>{const x=80+i*155;return `${[50,35,20].map((r,k)=>`<circle cx="${x}" cy="80" r="${r}" class="${k==2?'soft':'lt'}"/>`).join('')}<circle cx="${x}" cy="80" r="5" class="accf"/>${pts.map(([dx,dy])=>`<circle cx="${x+dx}" cy="${80+dy}" r="4" class="redf"/>`).join('')}${T(x,155,n,'sm')}`}).join('')}
+`, '0 0 620 165', 'Accuracy = close to the true value (bullseye). Precision = tightly grouped / exact. A GPS to 8 decimals can still be 50 m off.'];
+
+// ---------- inject ----------
+const defs = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+${[['arT','var(--text)'],['arA','var(--accent)'],['arR','#d1495b'],['arB','#3d7cc9'],['arG','#d99a2b']].map(([id,c])=>`<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" style="fill:${c}"/></marker>`).join('')}
+<radialGradient id="vig"><stop offset="55%" stop-color="var(--card)" stop-opacity="0"/><stop offset="100%" stop-color="var(--muted)" stop-opacity=".55"/></radialGradient>
+<radialGradient id="hill" cx="35%" cy="35%" r="75%"><stop offset="0%" stop-color="#ffffff"/><stop offset="60%" stop-color="#9aa59f"/><stop offset="100%" stop-color="#3b443f"/></radialGradient>
+<radialGradient id="hillrev" cx="65%" cy="65%" r="75%"><stop offset="0%" stop-color="#ffffff"/><stop offset="60%" stop-color="#9aa59f"/><stop offset="100%" stop-color="#3b443f"/></radialGradient>
+</defs></svg>`;
+document.body.insertAdjacentHTML('afterbegin', defs);
+document.querySelectorAll('section.chapter').forEach(sec => {
+  sec.querySelectorAll('details').forEach(d => {
+    const sum = d.querySelector('summary').textContent.trim();
+    const key = Object.keys(F).find(k => { const [sid, pre] = k.split('|'); return sid === sec.id && sum.startsWith(pre); });
+    if (!key || !F[key]) return;
+    const [body, vb, cap] = F[key];
+    const fig = `<figure class="fig"><svg class="dg" viewBox="${vb}" role="img" aria-label="${cap.replace(/"/g, '')}">${body}</svg><figcaption>${cap}</figcaption></figure>`;
+    d.querySelector('.body').insertAdjacentHTML('afterbegin', fig);
+  });
+});
+})();
+</script>
+<script>
 // MC bank: [lecture, question, [CORRECT, wrong, wrong, wrong], explanation]
 // The correct option is always listed first here and shuffled at render time.
 const MC = [
@@ -2577,6 +2994,7 @@ const LA = [
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const nodes = [];
     while (w.nextNode()) nodes.push(w.currentNode);
     nodes.forEach(n => {
+      if (n.parentNode && n.parentNode.closest && n.parentNode.closest('svg')) return; // don't break diagrams
       if (!re.test(n.nodeValue)) return; re.lastIndex = 0;
       const span = document.createElement('span');
       span.innerHTML = esc(n.nodeValue).replace(re, m => `<mark>${m}</mark>`);
