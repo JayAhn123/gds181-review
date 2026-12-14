@@ -117,26 +117,63 @@
   .learnq .qt { font-size: 17.5px; line-height: 1.45; }
   .learnq .opt { font-size: 16px; padding: 10px 12px; }
   .opt .k { display: inline-block; min-width: 1.4em; color: var(--muted); font-weight: 600; }
-  .fb { border-radius: 8px; padding: 10px 12px; margin-top: 10px; font-size: 15.5px; }
+  .fb { border-radius: 8px; padding: 10px 12px; margin-top: 10px; font-size: 15.5px; scroll-margin-top: 130px; }
   .fb.good { background: var(--good-soft); border-left: 4px solid var(--good); }
   .fb.bad { background: var(--bad-soft); border-left: 4px solid var(--bad); }
   .tag { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; margin-left: 6px; vertical-align: middle; }
   .tag.new { background: var(--ex); }
   .tag.again { background: var(--bad-soft); }
   .tag.review { background: var(--good-soft); }
+  #searchToggle { display: none; }
+  #learn.running > h2, #learn.running > .sub { display: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  @media (hover: none) { .opt:hover:not(:disabled) { border-color: var(--border); } .lcard:hover { border-color: var(--border); } }
+  /* ---------- phone layout ---------- */
   @media (max-width: 600px) {
+    body { font-size: 16px; }
+    main { padding: 14px 14px 80px; }
     h2 { font-size: 22px; }
-    .sticky-mock { top: 96px; }
+    h3 { font-size: 17px; }
+    .sub { font-size: 14px; }
+    /* compact header: only the tab row stays; search opens from the 🔍 button */
+    .bar { display: none; padding: 8px 14px 0; }
+    header.search-open .bar { display: flex; }
+    .bar h1 { display: none; }
+    #search { flex: 1 1 100%; font-size: 16px; padding: 9px 12px; }
+    .tabs { padding: 8px 14px; gap: 6px; scrollbar-width: none; }
+    .tabs button { padding: 8px 13px; font-size: 14px; min-height: 38px; }
+    #searchToggle { display: inline-block; }
+    .sticky-mock { top: 56px; padding: 6px 10px; gap: 8px; font-size: 14px; }
+    header.search-open ~ main .sticky-mock { top: 106px; }
+    .hide-sm { display: none; }
+    #learnBack { padding: 6px 10px; font-size: 13.5px; }
+    .score { font-size: 17px; }
+    .timer { font-size: 16px; }
+    /* bigger, thumb-friendly answers; 16px inputs stop iPhone zoom */
+    select, textarea, input[type=number], input[type=search] { font-size: 16px; }
+    .btn { padding: 10px 14px; font-size: 15px; }
+    .opt { padding: 11px 12px; }
+    .learnq .qt { font-size: 16.5px; }
+    .learnq .opt { font-size: 15.5px; }
+    summary { padding: 12px 14px; font-size: 16px; }
+    .body { padding: 0 14px 12px; }
+    details { border-radius: 9px; }
+    th, td { padding: 6px 7px; font-size: 13.5px; }
+    pre.calc { font-size: 12.5px; padding: 9px 10px; }
+    .chk { font-size: 15px; }
+    .chk input { width: 20px; height: 20px; flex: none; }
+    .card { padding: 12px; }
   }
 </style>
 </head>
 <body>
-<header>
+<header id="hdr">
   <div class="bar">
     <h1>🗺️ GDS 181 Final Review <small>L1–L11 · Wed Dec 16, 7:30 PM</small></h1>
     <input id="search" type="search" placeholder="Search all notes…" autocomplete="off">
   </div>
   <nav class="tabs" id="tabs">
+    <button id="searchToggle" aria-label="Search notes">🔍</button>
     <button data-tab="guide" class="active">Exam Guide</button>
     <button data-tab="learn" class="hot">🔁 Learn</button>
     <button data-tab="l1">L1 Nature</button>
@@ -2228,15 +2265,24 @@ const LA = [
   const LNAME = {1:'L1 Nature of Maps',2:'L2 Earth & Coordinates',3:'L3 Map Scale',4:'L4 Projections',5:'L5 Grid Coordinates',6:'L6 Map Design',7:'L7 Organization & Layout',8:'L8 Qualitative Thematic',9:'L9 Quantitative Thematic',10:'L10 Relief',11:'L11 Maps & Reality'};
 
   // ---------- tabs ----------
-  const tabs = $$('#tabs button');
+  const tabs = $$('#tabs button[data-tab]');
   const sections = $$('section.chapter');
   function showTab(id) {
-    tabs.forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+    tabs.forEach(b => {
+      const on = b.dataset.tab === id;
+      b.classList.toggle('active', on);
+      if (on) { const nav = $('#tabs'); nav.scrollTo({ left: b.offsetLeft - nav.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' }); }
+    });
     sections.forEach(s => s.classList.toggle('active', s.id === id));
     store.set('tab', id);
     window.scrollTo(0, 0);
   }
-  tabs.forEach(b => b.addEventListener('click', () => { search.value = ''; runSearch(); showTab(b.dataset.tab); }));
+  tabs.forEach(b => b.addEventListener('click', () => { search.value = ''; runSearch(); $('#hdr').classList.remove('search-open'); showTab(b.dataset.tab); }));
+  // phone: 🔍 button opens/closes the search box
+  $('#searchToggle').addEventListener('click', () => {
+    const open = $('#hdr').classList.toggle('search-open');
+    if (open) setTimeout(() => $('#search').focus(), 50); else { $('#search').value = ''; runSearch(); }
+  });
   const saved = store.get('tab', 'guide');
   if (document.getElementById(saved)) showTab(saved);
 
@@ -2560,8 +2606,7 @@ const LA = [
       c.className = 'card lcard';
       c.innerHTML = `<div class="top"><b>${lec === 'all' ? '🔀 All lectures mixed' : LNAME[lec]}</b><span class="stat">${pct}%</span></div>
         <div style="display:flex;gap:8px;align-items:center"><div class="pbar"><i style="width:${pct}%"></i></div></div>
-        <div class="stat">${m}/${pool.length} mastered · ${seenN ? seenN + ' seen' : 'not started'}</div>
-        <div class="row" style="margin:0"><button class="btn go">${seenN ? 'Continue' : 'Start'}</button>${seenN ? '<button class="btn ghost rs">Reset</button>' : ''}</div>`;
+        <div class="row" style="margin:0;justify-content:space-between;flex-wrap:nowrap"><span class="stat">${m}/${pool.length} mastered · ${seenN ? seenN + ' seen' : 'not started'}</span><span style="display:flex;gap:6px;flex:none">${seenN ? '<button class="btn ghost rs">Reset</button>' : ''}<button class="btn go">${seenN ? 'Continue' : 'Start'}</button></span></div>`;
       $('.go', c).onclick = e => { e.stopPropagation(); startLearn(lec); };
       const rs = $('.rs', c);
       if (rs) rs.onclick = e => { e.stopPropagation(); if (!rs.dataset.armed) { armTwice(rs, 'Tap again to reset'); return; } pool.forEach(x => delete LS[x.id]); saveL(); renderLearnCards(); };
@@ -2571,7 +2616,7 @@ const LA = [
   }
   function startLearn(lec) {
     learnLec = lec; session = { right: 0, total: 0, streak: 0 }; lastId = null;
-    $('#learnPick').classList.add('hidden'); $('#learnRun').classList.remove('hidden');
+    $('#learnPick').classList.add('hidden'); $('#learnRun').classList.remove('hidden'); $('#learn').classList.add('running');
     nextLearn(); window.scrollTo(0, 0);
   }
   function pickNext(pool) {
@@ -2593,8 +2638,8 @@ const LA = [
       <div class="pbar"><i style="width:${pct}%"></i></div>
       <span class="muted">${m}/${pool.length} mastered</span>
       <span>🔥 ${session.streak}</span>
-      <span class="muted">${session.total ? Math.round(100 * session.right / session.total) + '% this session' : ''}</span>`;
-    $('#learnBack').onclick = () => { $('#learnRun').classList.add('hidden'); $('#learnPick').classList.remove('hidden'); renderLearnCards(); };
+      <span class="muted hide-sm">${session.total ? Math.round(100 * session.right / session.total) + '% this session' : ''}</span>`;
+    $('#learnBack').onclick = () => { $('#learnRun').classList.add('hidden'); $('#learn').classList.remove('running'); $('#learnPick').classList.remove('hidden'); renderLearnCards(); };
   }
   function nextLearn() {
     const pool = poolFor(learnLec);
@@ -2609,6 +2654,8 @@ const LA = [
       ${order.map((i, k) => `<button class="opt" data-i="${i}"><span class="k">${k + 1}</span> ${esc(item.o[i])}</button>`).join('')}
       <div id="learnFb"></div></div>`;
     $$('#learnQ .opt').forEach(b => b.onclick = () => answerLearn(+b.dataset.i));
+    const top = $('#learnRun').getBoundingClientRect().top + window.scrollY - 64;
+    if (window.scrollY > top) window.scrollTo({ top, behavior: 'smooth' });
   }
   function answerLearn(i) {
     if (answered) return; answered = true;
@@ -2627,6 +2674,8 @@ const LA = [
       <div class="row"><button class="btn" id="learnNext">Next question ▶</button></div>`;
     $('#learnNext').onclick = nextLearn;
     $('#learnNext').focus({ preventScroll: true });
+    const fb = $('#learnFb .fb');
+    if (fb && fb.getBoundingClientRect().bottom > window.innerHeight) fb.scrollIntoView({ block: 'start', behavior: 'smooth' });
     learnBar();
   }
   document.addEventListener('keydown', e => {
