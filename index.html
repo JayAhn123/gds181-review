@@ -247,6 +247,24 @@
   .opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
   .lcard { border-radius: 8px; transition: border-color .15s; }
   .lcard .top { font-stretch: 106%; }
+  .mixcard { margin-bottom: 14px; border-left: 4px solid var(--accent); }
+  .mixcard h4 { font-family: "Archivo", sans-serif; font-stretch: 108%; font-size: 19px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip { border: 1px solid var(--border); background: transparent; color: var(--text); border-radius: 999px; padding: 6px 12px 6px 10px; font: inherit; font-size: 14px; cursor: pointer; display: inline-flex; gap: 6px; align-items: baseline; }
+  .chip b { font-family: "Archivo", sans-serif; color: var(--contour); }
+  .chip .n { font-size: 12px; color: var(--muted); }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .chip[aria-pressed="true"] b, .chip[aria-pressed="true"] .n { color: var(--accent-ink); }
+  @media (hover: hover) { .chip:hover { border-color: var(--accent); } }
+  .mixrow { justify-content: space-between; margin: 10px 0 0; }
+  .mixlinks a { margin-left: 12px; font-size: 14px; color: var(--accent); font-weight: 600; text-underline-offset: 3px; }
+  .mixlinks a:first-child { margin-left: 0; }
+  .mixquiz { display: inline-flex; gap: 6px; align-items: center; }
+  .mixquiz select { padding: 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-size: 14px; }
+  .mixrow .btn:disabled { cursor: not-allowed; }
+  .res-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 15px; }
+  .res-table td { padding: 6px 4px; border-bottom: 1px solid var(--border); }
+  .res-table td:last-child { text-align: right; white-space: nowrap; }
   .pbar { height: 6px; border-radius: 0; background: var(--bg); border: 1px solid var(--border); }
   .pbar > i { border-radius: 0; }
   .tag.new { background: var(--ex); color: var(--water); }
@@ -400,8 +418,22 @@
 <!-- ================= LEARN ================= -->
 <section class="chapter" id="learn">
   <h2>🔁 Learn by Doing</h2>
-  <p class="sub">An endless question chain for each lecture, with no reading first. Just answer. Get one wrong and that concept comes back a few questions later, <b>asked a different way</b> (reworded, reversed, or with new numbers), so you can't just memorize the answer. Get the concept right <b>twice in a row</b> to master it; mastered ones come back occasionally for review.</p>
+  <p class="sub">An endless question chain for each lecture (or any mix of lectures you pick), with no reading first. Just answer. Get one wrong and that concept comes back a few questions later, <b>asked a different way</b> (reworded, reversed, or with new numbers), so you can't just memorize the answer. Get the concept right <b>twice in a row</b> to master it; mastered ones come back occasionally for review.</p>
   <div id="learnPick">
+    <div class="card mixcard" id="mixCard">
+      <h4 style="margin:0 0 4px">Mix your own</h4>
+      <p class="muted" style="margin:0 0 10px;font-size:14.5px">Pick the lectures you want, and questions from all of them get shuffled together.</p>
+      <div class="chips" id="mixChips"></div>
+      <div class="row mixrow">
+        <span class="muted" id="mixInfo"></span>
+        <span class="mixlinks"><a href="#" id="mixAll">Select all</a> <a href="#" id="mixNone">Clear</a></span>
+      </div>
+      <div class="row mixrow">
+        <button class="btn" id="mixEndless">Endless chain</button>
+        <span class="mixquiz"><button class="btn ghost" id="mixQuiz">Quiz me</button>
+        <select id="mixN" aria-label="Number of questions"><option value="10">10 questions</option><option value="20" selected>20 questions</option><option value="30">30 questions</option><option value="50">50 questions</option></select></span>
+      </div>
+    </div>
     <div class="grid2" id="learnCards"></div>
     <p class="muted" style="font-size:13.5px;margin-top:12px">Tip: on a computer, press <b>1–4</b> to answer and <b>Enter</b> for the next question. Progress is saved in this browser.</p>
   </div>
@@ -5043,10 +5075,41 @@ const LA = [
   const saveL = () => { store.set('learn', LS); store.set('learnStep', step); };
   const mastered = id => (LS[id] && LS[id].s >= 2);
   let curV = null, curVi = 0;
-  let cur = null, lastId = null, session = { right: 0, total: 0, streak: 0 }, learnLec = null, answered = false;
+  let cur = null, lastId = null, session = { right: 0, total: 0, streak: 0, byLec: {}, missed: [] }, learnLec = null, answered = false, learnLimit = 0;
 
-  function poolFor(lec) { return LEARN.filter(x => lec === 'all' || x.l === lec); }
+  function poolFor(lec) { return LEARN.filter(x => lec === 'all' || (Array.isArray(lec) ? lec.includes(x.l) : x.l === lec)); }
+  const learnName = lec => lec === 'all' ? 'All lectures' : Array.isArray(lec) ? (lec.length === 11 ? 'All lectures' : lec.length === 1 ? LNAME[lec[0]] : lec.map(l => 'L' + l).join(' + ')) : LNAME[lec];
+  // ----- Mix your own: pick any combination of lectures -----
+  const SHORT = {1:'Nature',2:'Earth',3:'Scale',4:'Projections',5:'Grids',6:'Design',7:'Layout',8:'Qualitative',9:'Quantitative',10:'Relief',11:'Reality'};
+  let mixSel = store.get('mixSel', []).filter(l => l >= 1 && l <= 11);
+  function renderMix() {
+    const box = $('#mixChips'); if (!box) return;
+    box.innerHTML = '';
+    for (let l = 1; l <= 11; l++) {
+      const n = poolFor(l).length;
+      const b = document.createElement('button');
+      b.className = 'chip'; b.type = 'button';
+      b.setAttribute('aria-pressed', mixSel.includes(l) ? 'true' : 'false');
+      b.innerHTML = `<b>L${l}</b>${SHORT[l]}<span class="n">${n}</span>`;
+      b.title = `${LNAME[l]}: ${n} concepts`;
+      b.onclick = () => { mixSel = mixSel.includes(l) ? mixSel.filter(x => x !== l) : mixSel.concat(l).sort((a, c) => a - c); store.set('mixSel', mixSel); renderMix(); };
+      box.appendChild(b);
+    }
+    const pool = poolFor(mixSel), m = pool.filter(x => mastered(x.id)).length;
+    $('#mixInfo').textContent = mixSel.length
+      ? `${mixSel.length} lecture${mixSel.length > 1 ? 's' : ''}: ${pool.length} concepts, ${m} mastered`
+      : 'Tap the lectures you want to be tested on.';
+    $('#mixEndless').disabled = $('#mixQuiz').disabled = !mixSel.length;
+  }
+  if ($('#mixChips')) {
+    $('#mixAll').onclick = e => { e.preventDefault(); mixSel = [1,2,3,4,5,6,7,8,9,10,11]; store.set('mixSel', mixSel); renderMix(); };
+    $('#mixNone').onclick = e => { e.preventDefault(); mixSel = []; store.set('mixSel', mixSel); renderMix(); };
+    $('#mixEndless').onclick = () => { if (mixSel.length) startLearn(mixSel.slice()); };
+    $('#mixQuiz').onclick = () => { if (mixSel.length) startLearn(mixSel.slice(), +$('#mixN').value); };
+    $('#mixN').value = String(store.get('mixN', 20)); $('#mixN').onchange = () => store.set('mixN', +$('#mixN').value);
+  }
   function renderLearnCards() {
+    renderMix();
     const box = $('#learnCards'); box.innerHTML = '';
     const opts = ['all'].concat([1,2,3,4,5,6,7,8,9,10,11]);
     opts.forEach(lec => {
@@ -5066,8 +5129,8 @@ const LA = [
       box.appendChild(c);
     });
   }
-  function startLearn(lec) {
-    learnLec = lec; session = { right: 0, total: 0, streak: 0 }; lastId = null;
+  function startLearn(lec, limit) {
+    learnLec = lec; learnLimit = limit || 0; session = { right: 0, total: 0, streak: 0, byLec: {}, missed: [] }; lastId = null;
     $('#learnPick').classList.add('hidden'); $('#learnRun').classList.remove('hidden'); $('#learn').classList.add('running');
     nextLearn(); window.scrollTo(0, 0);
   }
@@ -5076,7 +5139,14 @@ const LA = [
     const dueNow = notM.filter(x => LS[x.id].d <= step).sort((a, b) => LS[a.id].d - LS[b.id].d);
     if (dueNow.length) return [dueNow[0], 'again'];
     const fresh = pool.filter(x => !LS[x.id]);
-    if (fresh.length) return [fresh[Math.floor(Math.random() * fresh.length)], 'new'];
+    if (fresh.length) {
+      const lecs = [...new Set(fresh.map(x => x.l))];
+      // rotate: the chosen lecture asked least so far this session goes next (ties random)
+      const asked = l => (session.byLec[l] ? session.byLec[l][1] : 0) + Math.random() * 0.5;
+      const L = lecs.sort((x, y) => asked(x) - asked(y))[0];
+      const fl = fresh.filter(x => x.l === L);
+      return [fl[Math.floor(Math.random() * fl.length)], 'new'];
+    }
     if (notM.length) return [notM.sort((a, b) => LS[a.id].d - LS[b.id].d)[0], 'again'];
     const rev = pool.filter(x => x.id !== lastId).sort((a, b) => (LS[a.id].d - LS[b.id].d) + (Math.random() - 0.5) * 6);
     return [rev[0] || pool[0], 'review'];
@@ -5086,12 +5156,12 @@ const LA = [
     const m = pool.filter(x => mastered(x.id)).length;
     const pct = Math.round(100 * m / pool.length);
     $('#learnBar').innerHTML = `<button class="btn ghost" id="learnBack">◀ Sets</button>
-      <b>${learnLec === 'all' ? 'All lectures' : LNAME[learnLec]}</b>
+      <b>${esc(learnName(learnLec))}</b>${learnLimit ? ` <span class="score" style="font-size:15px">Q ${Math.min(session.total + (answered ? 0 : 1), learnLimit)}/${learnLimit} · ${session.right} right</span>` : ''}
       <div class="pbar"><i style="width:${pct}%"></i></div>
       <span class="muted">${m}/${pool.length} mastered</span>
       <span>🔥 ${session.streak}</span>
       <span class="muted hide-sm">${session.total ? Math.round(100 * session.right / session.total) + '% this session' : ''}</span>`;
-    $('#learnBack').onclick = () => { $('#learnRun').classList.add('hidden'); $('#learn').classList.remove('running'); $('#learnPick').classList.remove('hidden'); renderLearnCards(); };
+    $('#learnBack').onclick = backToSets;
   }
   function nextLearn() {
     const pool = poolFor(learnLec);
@@ -5130,13 +5200,16 @@ const LA = [
     else { st.s = 0; st.w++; st.d = step + 2 + Math.floor(Math.random() * 2); }
     LS[cur.id] = st; lastId = cur.id; saveL();
     session.total++; if (ok) { session.right++; session.streak++; } else session.streak = 0;
+    const bl = session.byLec[cur.l] || (session.byLec[cur.l] = [0, 0]); bl[1]++; if (ok) bl[0]++;
+    if (!ok) session.missed.push({ l: cur.l, q: curV.html ? curV.q : esc(curV.q), a: curV.o[0] });
+    const done = learnLimit && session.total >= learnLimit;
     $$('#learnQ .opt').forEach(b => { b.disabled = true; const j = +b.dataset.i; if (j === 0) b.classList.add('right'); else if (j === i) b.classList.add('wrong'); });
     const status = ok ? (st.s >= 2 ? '✅ Correct, <b>concept mastered!</b>' : '✅ Correct! One more right answer (asked a different way) masters it.')
                       : '❌ Not quite. <b>This concept will come back in a couple of questions, asked a different way.</b>';
     $('#learnFb').innerHTML = `<div class="fb ${ok ? 'good' : 'bad'}">${status}<div style="margin-top:6px">✔️ <b>${esc(curV.o[0])}</b>: ${esc(curV.e)}</div></div>
       ${whyHTML(curV.o, curV.w, i, !ok)}
-      <div class="row"><button class="btn" id="learnNext">Next question ▶</button></div>`;
-    $('#learnNext').onclick = nextLearn;
+      <div class="row"><button class="btn" id="learnNext">${done ? 'See my results ▶' : 'Next question ▶'}</button></div>`;
+    $('#learnNext').onclick = done ? showResults : nextLearn;
     $('#learnNext').focus({ preventScroll: true });
     const fb = $('#learnFb .fb');
     if (fb && fb.getBoundingClientRect().bottom > window.innerHeight) fb.scrollIntoView({ block: 'start', behavior: 'smooth' });
@@ -5146,8 +5219,33 @@ const LA = [
     if (!$('#learn').classList.contains('active') || $('#learnRun').classList.contains('hidden')) return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
     if (!answered && /^[1-4]$/.test(e.key)) { const b = $$('#learnQ .opt')[+e.key - 1]; if (b) { e.preventDefault(); b.click(); } }
-    else if (answered && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); nextLearn(); }
+    else if (answered && (e.key === 'Enter' || e.key === ' ')) { const nb = $('#learnNext'); if (nb) { e.preventDefault(); nb.click(); } }
   });
+  function showResults() {
+    answered = true;
+    const pct = Math.round(100 * session.right / session.total);
+    const rows = Object.keys(session.byLec).map(Number).sort((a, b) => a - b).map(l => {
+      const [r, t] = session.byLec[l]; const p = Math.round(100 * r / t);
+      return `<tr><td>${LNAME[l]}</td><td><div class="pbar" style="width:90px;display:inline-block;vertical-align:middle;margin-right:8px"><i style="width:${p}%"></i></div>${r}/${t}</td></tr>`;
+    }).join('');
+    const weak = Object.keys(session.byLec).map(Number).filter(l => session.byLec[l][0] / session.byLec[l][1] < 0.7);
+    const missed = session.missed.map(m => `<li style="margin:8px 0"><span class="pill">L${m.l}</span> ${m.q}<br>✔️ <b>${esc(m.a)}</b></li>`).join('');
+    $('#learnBar').innerHTML = `<button class="btn ghost" id="learnBack">◀ Sets</button><b>${esc(learnName(learnLec))}</b><span class="score" style="font-size:15px">Done: ${session.right}/${session.total}</span>`;
+    $('#learnBack').onclick = backToSets;
+    $('#learnQ').innerHTML = `<div class="card">
+      <h3 style="margin-top:0">${pct >= 80 ? 'Nice work' : pct >= 60 ? 'Getting there' : 'Keep going'}: ${session.right} / ${session.total} (${pct}%)</h3>
+      <table class="res-table">${rows}</table>
+      ${weak.length ? `<p>Weakest: <b>${weak.map(l => LNAME[l]).join(', ')}</b>. Your missed concepts are already queued to come back, asked a different way.</p>` : '<p>Every lecture at 70% or better.</p>'}
+      <div class="row">${weak.length ? '<button class="btn" id="resWeak">Quiz only my weak lectures</button>' : ''}<button class="btn${weak.length ? ' ghost' : ''}" id="resAgain">New quiz, same lectures</button><button class="btn ghost" id="resBack">Back to sets</button></div>
+      ${missed ? `<details class="card" style="margin-top:12px;padding:0" open><summary style="font-size:15px">What you missed (${session.missed.length})</summary><div class="body"><ul style="list-style:none;padding-left:0;margin:0">${missed}</ul></div></details>` : ''}
+    </div>`;
+    const lim = learnLimit, lec = learnLec;
+    $('#resAgain').onclick = () => startLearn(lec, lim);
+    $('#resBack').onclick = backToSets;
+    const rw = $('#resWeak'); if (rw) rw.onclick = () => startLearn(weak, lim);
+    window.scrollTo(0, 0);
+  }
+  function backToSets() { $('#learnRun').classList.add('hidden'); $('#learn').classList.remove('running'); $('#learnPick').classList.remove('hidden'); renderLearnCards(); }
   renderLearnCards();
 })();
 // ---------- lecture scale bar + exam countdown ----------
